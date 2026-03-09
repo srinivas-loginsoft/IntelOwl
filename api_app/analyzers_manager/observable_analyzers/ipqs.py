@@ -46,7 +46,7 @@ DOMAIN_REG = re.compile(
     r"[A-Za-z]$"
 )
 
-PHONE_REG = r"^\+?[1-9]\d{0,2}(?:[-.\s]?\d+)+$"
+PHONE_REG = re.compile(r"^\+?[0-9(). -]{7,20}$")
 
 URL_REG = (
     r"((http|https)://)"
@@ -55,6 +55,18 @@ URL_REG = (
     r"\.[a-z]{2,6}\b"
     r"([-a-zA-Z0-9@:%._\\+~#?&//=]*)"
 )
+
+def is_valid_phone(number):
+    return bool(PHONE_REG.match(number))
+
+def is_valid_ip(address):
+    return bool(re.match(IP_REG, address) or re.match(IPV6_REG, address))
+
+def is_valid_email(email):
+    return bool(re.match(EMAIL_REG, email))
+
+def is_valid_domain_or_url(observable):
+    return bool(DOMAIN_REG.match(observable) or re.match(URL_REG, observable))
 
 
 class IPQualityScore(classes.ObservableAnalyzer):
@@ -141,30 +153,26 @@ class IPQualityScore(classes.ObservableAnalyzer):
         }
 
     def _get_calling_endpoint(self):
-        if re.match(IP_REG, self.observable_name) or re.match(
-            IPV6_REG, self.observable_name
-        ):
+        if is_valid_ip(self.observable_name):
             return {
                 "type": "ip",
                 "endpoint": self.IP_ENDPOINT,
                 "payload": self._get_ip_payload(),
             }
-        if re.match(DOMAIN_REG, self.observable_name) or re.match(
-            URL_REG, self.observable_name
-        ):
+        if is_valid_domain_or_url(self.observable_name):
             return {
                 "type": "url",
                 "endpoint": self.URL_ENDPOINT,
                 "payload": self._get_url_payload(),
             }
-        if re.match(EMAIL_REG, self.observable_name):
+        if is_valid_email(self.observable_name):
             return {
                 "type": "email",
                 "leaked_email_endpoint": self.LEAKED_EMAILENDPOINT,
                 "email_endpoint": self.EMAIL_ENDPOINT,
                 "payload": self._get_email_payload(),
             }
-        if re.match(PHONE_REG, self.observable_name):
+        if is_valid_phone(self.observable_name):
             return {
                 "type": "phone",
                 "endpoint": self.PHONE_ENDPOINT,
@@ -256,3 +264,4 @@ class IPQualityScore(classes.ObservableAnalyzer):
             "darkweb_leak_email_api_result": result_leaked,
             "email_reputation_api_result": result_email,
         }
+

@@ -19,11 +19,11 @@ else:
     WEB_CLIENT_URL = f"http://{WEB_CLIENT_DOMAIN}"
 
 CSRF_COOKIE_SAMESITE = "Strict"
-CSRF_TRUSTED_ORIGINS = [f"{WEB_CLIENT_URL}"]
+CSRF_TRUSTED_ORIGINS = [f"{WEB_CLIENT_URL}","https://4b3a-182-76-175-118.ngrok-free.app/"]
 
 if STAGE_LOCAL:
     # required to allow requests from port 3001 (frontend development)
-    CSRF_TRUSTED_ORIGINS = [f"{WEB_CLIENT_URL}:80/"]
+    CSRF_TRUSTED_ORIGINS = [f"{WEB_CLIENT_URL}:80/","https://4b3a-182-76-175-118.ngrok-free.app/"]
 ALLOWED_HOSTS = ["*"]
 
 # https://docs.djangoproject.com/en/4.2/ref/settings/#data-upload-max-memory-size
